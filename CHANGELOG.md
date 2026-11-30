@@ -6,8 +6,10 @@
   - Fix: Absicherung gegen fehlende Felder bei Filtern und leere Statistik-Daten
   - Änderung: Versions-Historie aus README.md nach CHANGELOG.md verschoben
   - interne Änderungen
+    - GitHub-Action (Style-Check) entfernt
   - update submodule CommonStubs
     - GetArrayElem() korrigiert
+    - GitHub-Action und Submodul .style entfernt
 
 - 1.8 @ 09.05.2026 11:36
   - Fix: Änderung von deprecated php code
