@@ -50,7 +50,10 @@ class AdGuardHome extends IPSModule
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
-            $this->SetUpdateInterval();
+            // ApplyChanges() lief bereits beim Start; nur bei gültiger, aktiver Instanz pollen
+            if ($this->GetStatus() == IS_ACTIVE) {
+                $this->SetUpdateInterval();
+            }
         }
     }
 
@@ -241,7 +244,7 @@ class AdGuardHome extends IPSModule
         return $formActions;
     }
 
-    private function SetUpdateInterval(?int $sec = null)
+    private function SetUpdateInterval()
     {
         $sec = $this->ReadPropertyInteger('update_interval');
         $this->MaintainTimer('UpdateStatus', $sec * 1000);
@@ -325,7 +328,12 @@ class AdGuardHome extends IPSModule
             $this->MaintainStatus($statuscode);
             return;
         }
-        $jdata = json_decode($data, true);
+        $jdata = @json_decode($data, true);
+        if ($jdata == false) {
+            $this->SendDebug(__FUNCTION__, 'status: no/invalid data', 0);
+            $this->MaintainStatus(self::$IS_INVALIDDATA);
+            return;
+        }
         $this->SendDebug(__FUNCTION__, 'status=' . print_r($jdata, true), 0);
         /*
             status=Array
@@ -375,7 +383,12 @@ class AdGuardHome extends IPSModule
             $this->MaintainStatus($statuscode);
             return;
         }
-        $jdata = json_decode($data, true);
+        $jdata = @json_decode($data, true);
+        if ($jdata == false) {
+            $this->SendDebug(__FUNCTION__, 'stats: no/invalid data', 0);
+            $this->MaintainStatus(self::$IS_INVALIDDATA);
+            return;
+        }
         $this->SendDebug(__FUNCTION__, 'stats=' . print_r($jdata, true), 0);
         /*
             stats=Array
@@ -401,21 +414,19 @@ class AdGuardHome extends IPSModule
 
         $daily_dns_queries = 0;
         $today_dns_queries = 0;
-        if (isset($jdata['dns_queries'])) {
-            $dns_queries = $jdata['dns_queries'];
-            if (is_array($dns_queries)) {
-                for ($i = 0, $n = 0, $v = 0; $i < count($dns_queries); $i++) {
-                    if ($dns_queries[$i] == 0) {
-                        continue;
-                    }
-                    $n++;
-                    $v += $dns_queries[$i];
+        $dns_queries = $jdata['dns_queries'] ?? [];
+        if (is_array($dns_queries) && count($dns_queries) > 0) {
+            for ($i = 0, $n = 0, $v = 0; $i < count($dns_queries); $i++) {
+                if ($dns_queries[$i] == 0) {
+                    continue;
                 }
-                if ($v && $n) {
-                    $daily_dns_queries = floor($v / $n);
-                }
-                $today_dns_queries = $dns_queries[count($dns_queries) - 1];
+                $n++;
+                $v += $dns_queries[$i];
             }
+            if ($v && $n) {
+                $daily_dns_queries = (int) floor($v / $n);
+            }
+            $today_dns_queries = (int) ($dns_queries[count($dns_queries) - 1] ?? 0);
         }
         $this->SendDebug(__FUNCTION__, 'dns_queries total=' . $total_dns_queries . ', daily=' . $daily_dns_queries . ', today=' . $today_dns_queries, 0);
 
@@ -429,21 +440,19 @@ class AdGuardHome extends IPSModule
         $daily_blocked = 0;
         $today_blocked = 0;
         foreach (['blocked_filtering', 'replaced_safebrowsing', 'replaced_parental'] as $f) {
-            if (isset($jdata[$f])) {
-                $blocked = $jdata[$f];
-                if (is_array($blocked)) {
-                    for ($i = 0, $n = 0, $v = 0; $i < count($blocked); $i++) {
-                        if ($blocked[$i] == 0) {
-                            continue;
-                        }
-                        $n++;
-                        $v += $blocked[$i];
+            $blocked = $jdata[$f] ?? [];
+            if (is_array($blocked) && count($blocked) > 0) {
+                for ($i = 0, $n = 0, $v = 0; $i < count($blocked); $i++) {
+                    if ($blocked[$i] == 0) {
+                        continue;
                     }
-                    if ($v && $n) {
-                        $daily_blocked += floor($v / $n);
-                    }
-                    $today_blocked += $blocked[count($blocked) - 1];
+                    $n++;
+                    $v += $blocked[$i];
                 }
+                if ($v && $n) {
+                    $daily_blocked += (int) floor($v / $n);
+                }
+                $today_blocked += (int) ($blocked[count($blocked) - 1] ?? 0);
             }
         }
         $this->SendDebug(__FUNCTION__, 'blocked total=' . $total_blocked . ',daily=' . $daily_blocked . ', today=' . $today_blocked, 0);
@@ -473,7 +482,12 @@ class AdGuardHome extends IPSModule
             $this->MaintainStatus($statuscode);
             return;
         }
-        $jdata = json_decode($data, true);
+        $jdata = @json_decode($data, true);
+        if ($jdata == false) {
+            $this->SendDebug(__FUNCTION__, 'filtering/status: no/invalid data', 0);
+            $this->MaintainStatus(self::$IS_INVALIDDATA);
+            return;
+        }
         $this->SendDebug(__FUNCTION__, 'filtering/status=' . print_r($jdata, true), 0);
         /*
             filtering/status=Array
@@ -502,31 +516,21 @@ class AdGuardHome extends IPSModule
          */
 
         $filter_update = 0;
-        if (isset($jdata['filters'])) {
-            $filters = $jdata['filters'];
-            if (is_array($filters)) {
-                foreach ($filters as $filter) {
-                    if ((bool) $filter['enabled'] == false) {
-                        continue;
-                    }
-                    $ts = strtotime($filter['last_updated']);
-                    if ($filter_update == 0 || $ts < $filter_update) {
-                        $filter_update = $ts;
-                    }
-                }
+        foreach (['filters', 'whitelist_filters'] as $f) {
+            $filters = $jdata[$f] ?? [];
+            if (is_array($filters) == false) {
+                continue;
             }
-        }
-        if (isset($jdata['whitelist_filters'])) {
-            $filters = $jdata['whitelist_filters'];
-            if (is_array($filters)) {
-                foreach ($filters as $filter) {
-                    if ((bool) $filter['enabled'] == false) {
-                        continue;
-                    }
-                    $ts = strtotime($filter['last_updated']);
-                    if ($filter_update == 0 || $ts < $filter_update) {
-                        $filter_update = $ts;
-                    }
+            foreach ($filters as $filter) {
+                if ((bool) ($filter['enabled'] ?? false) == false) {
+                    continue;
+                }
+                $ts = strtotime((string) ($filter['last_updated'] ?? ''));
+                if ($ts === false || $ts <= 0) {
+                    continue;
+                }
+                if ($filter_update == 0 || $ts < $filter_update) {
+                    $filter_update = $ts;
                 }
             }
         }
@@ -617,8 +621,8 @@ class AdGuardHome extends IPSModule
         } elseif ($httpcode == 200 || $httpcode == 204) {
             $data = $cdata;
             if ($data != false) {
-                $jdata = json_decode($data, true);
-                if ($jdata == false) {
+                @json_decode($data, true);
+                if (json_last_error() != JSON_ERROR_NONE) {
                     $statuscode = self::$IS_INVALIDDATA;
                     $err = 'malformed data';
                 }

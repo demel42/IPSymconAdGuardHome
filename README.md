@@ -92,40 +92,4 @@ AdGuardHome.Rate
 
 ## 7. Versions-Historie
 
-- 1.8 @ 09.05.2026 11:36
-  - Fix: Änderung von deprecated php code
-  - update submodule CommonStubs
-
-- 1.7 @ 27.03.2026 09:02
-  - Änderung: Anpassung an IPS 9
-  - update submodule CommonStubs
-
-- 1.6 @ 03.09.2025 16:55
-  - Fix: Angabe zum "vendor" fehlte
-
-- 1.5 @ 02.01.2025 14:28
-  - Fix: Link zur Dokumentation korrigiert
-  - interne Änderung
-  - update submodule CommonStubs
-
-- 1.4 @ 29.01.2024 11:49
-  - Fix: Absicherung von UC_FindReferences()
-
-- 1.3 @ 03.11.2023 11:06
-  - Neu: Ermittlung von Speicherbedarf und Laufzeit (aktuell und für 31 Tage) und Anzeige im Panel "Information"
-  - update submodule CommonStubs
-
-- 1.2 @ 04.07.2023 14:40
-  - Vorbereitung auf IPS 7 / PHP 8.2
-  - update submodule CommonStubs
-    - Absicherung bei Zugriff auf Objekte und Inhalte
-
-- 1.1.1 @ 07.10.2022 13:59
-  - update submodule CommonStubs
-    Fix: Update-Prüfung wieder funktionsfähig
-
-- 1.1 @ 14.07.2022 17:48
-  - Fix: Division durch Null (vorzugsweise um 0 Uhr)
-
-- 1.0 @ 12.07.2022 18:09
-  - Initiale Version
+Siehe [CHANGELOG.md](CHANGELOG.md).
