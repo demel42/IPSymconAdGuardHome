@@ -69,6 +69,7 @@ Aktiviert/deaktiviert den Schutz.
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
 | Aktulisiere Status         | Daten abrufen |
+| Information                | u. a. _Geheimnisse im Debug anzeigen_: Passwort und Schlüssel in Adressen von Filterlisten erscheinen im Debug normalerweise maskiert (`***`); hiermit für eine wählbare Dauer im Klartext |
 
 ### Variablenprofile
 

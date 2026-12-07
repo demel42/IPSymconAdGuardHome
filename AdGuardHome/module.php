@@ -238,7 +238,7 @@ class AdGuardHome extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -488,7 +488,7 @@ class AdGuardHome extends IPSModule
             $this->MaintainStatus(self::$IS_INVALIDDATA);
             return;
         }
-        $this->SendDebug(__FUNCTION__, 'filtering/status=' . print_r($jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'filtering/status=' . $this->MaskSecrets($jdata), 0);
         /*
             filtering/status=Array
             (
@@ -571,7 +571,7 @@ class AdGuardHome extends IPSModule
         $this->SendDebug(__FUNCTION__, 'http-' . $mode . ': url=' . $url, 0);
         $this->SendDebug(__FUNCTION__, '    header=' . print_r($header, true), 0);
         if ($postdata != '') {
-            $this->SendDebug(__FUNCTION__, '    postdata=' . $postdata, 0);
+            $this->SendDebug(__FUNCTION__, '    postdata=' . $this->MaskSecrets($postdata, [$password]), 0);
         }
 
         $time_start = microtime(true);
@@ -609,7 +609,7 @@ class AdGuardHome extends IPSModule
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
-        $this->SendDebug(__FUNCTION__, ' => cdata=' . $cdata, 0);
+        $this->SendDebug(__FUNCTION__, ' => cdata=' . $this->MaskSecrets($cdata, [$password]), 0);
 
         $statuscode = 0;
         $err = '';

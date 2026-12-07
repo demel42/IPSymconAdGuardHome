@@ -1,5 +1,12 @@
 # Versions-Historie
 
+- 1.10 @ 07.12.2026 10:49
+  - Änderung: Geheimnisse (z. B. Schlüssel in Adressen von Filterlisten) werden im Debug maskiert; im Panel „Information“ lassen sie sich für eine begrenzte Zeit einblenden
+  - update submodule CommonStubs
+    - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState(), UnregisterOAuth()
+    - Fix UnregisterHook()
+
 - 1.9 @ 30.11.2026 07:50
   - Fix: Update-Intervall beim Systemstart nur noch bei aktiver Instanz gesetzt (nicht bei deaktivierter oder fehlerhaft konfigurierter)
   - Fix: leere oder ungültige Antworten von AdGuard Home setzen die Werte nicht mehr auf 0, sondern den Status "ungültige Daten"
