@@ -1,5 +1,17 @@
 # Versions-Historie
 
+- 1.11 @ 17.12.2026 14:48
+  - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
+  - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Geheimnisse unmaskiert im Debug), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Variablenprofile werden erst beim Übernehmen der Konfiguration angelegt
+  - Änderung: Mindestversion Symcon 8.0
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - Darstellungen: negative Werte in roter Schrift (nicht bei dBm), Wertanzeige mit Abstufung der Einheit bzw. als Dauer
+    - Prüfung von Werten gegen die Profil-Definition auch ohne angelegtes Variablenprofil
+    - ApiCallCollect(): wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+
 - 1.10 @ 07.12.2026 10:49
   - Änderung: Geheimnisse (z. B. Schlüssel in Adressen von Filterlisten) werden im Debug maskiert; im Panel „Information“ lassen sie sich für eine begrenzte Zeit einblenden
   - update submodule CommonStubs

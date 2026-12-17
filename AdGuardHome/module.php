@@ -35,10 +35,10 @@ class AdGuardHome extends IPSModule
 
         $this->RegisterPropertyInteger('update_interval', 60);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterTimer('UpdateStatus', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateStatus", "");');
 
@@ -85,6 +85,11 @@ class AdGuardHome extends IPSModule
     {
         parent::ApplyChanges();
 
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
+
         $this->MaintainReferences();
 
         if ($this->CheckPrerequisites() != false) {
@@ -106,32 +111,32 @@ class AdGuardHome extends IPSModule
         }
 
         $vpos = 0;
-        $this->MaintainVariable('protection_enabled', $this->Translate('Protection enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, true);
+        $this->CommonMaintainVariable('protection_enabled', $this->Translate('Protection enabled'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, true, true);
         $this->MaintainAction('protection_enabled', true);
 
         $vpos = 10;
-        $this->MaintainVariable('total_dns_queries', $this->Translate('DNS requests (total)'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('total_blocked', $this->Translate('Blocked addresses (total)'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('total_rate', $this->Translate('Blocking rate (total)'), VARIABLETYPE_FLOAT, 'AdGuardHome.Rate', $vpos++, true);
+        $this->CommonMaintainVariable('total_dns_queries', $this->Translate('DNS requests (total)'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('total_blocked', $this->Translate('Blocked addresses (total)'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('total_rate', $this->Translate('Blocking rate (total)'), VARIABLETYPE_FLOAT, 'AdGuardHome.Rate', $vpos++, true, false);
 
         $vpos = 20;
-        $this->MaintainVariable('today_dns_queries', $this->Translate('DNS requests (today)'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('today_blocked', $this->Translate('Blocked addresses (today)'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('today_rate', $this->Translate('Blocking rate (today)'), VARIABLETYPE_FLOAT, 'AdGuardHome.Rate', $vpos++, true);
+        $this->CommonMaintainVariable('today_dns_queries', $this->Translate('DNS requests (today)'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('today_blocked', $this->Translate('Blocked addresses (today)'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('today_rate', $this->Translate('Blocking rate (today)'), VARIABLETYPE_FLOAT, 'AdGuardHome.Rate', $vpos++, true, false);
 
         $vpos = 30;
-        $this->MaintainVariable('daily_dns_queries', $this->Translate('DNS requests (daily)'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('daily_blocked', $this->Translate('Blocked addresses (daily)'), VARIABLETYPE_INTEGER, '', $vpos++, true);
-        $this->MaintainVariable('daily_rate', $this->Translate('Blocking rate (daily)'), VARIABLETYPE_FLOAT, 'AdGuardHome.Rate', $vpos++, true);
+        $this->CommonMaintainVariable('daily_dns_queries', $this->Translate('DNS requests (daily)'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('daily_blocked', $this->Translate('Blocked addresses (daily)'), VARIABLETYPE_INTEGER, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('daily_rate', $this->Translate('Blocking rate (daily)'), VARIABLETYPE_FLOAT, 'AdGuardHome.Rate', $vpos++, true, false);
 
         $vpos = 50;
-        $this->MaintainVariable('average_time', $this->Translate('Average processing time'), VARIABLETYPE_FLOAT, 'AdGuardHome.ms', $vpos++, true);
+        $this->CommonMaintainVariable('average_time', $this->Translate('Average processing time'), VARIABLETYPE_FLOAT, 'AdGuardHome.ms', $vpos++, true, false);
 
         $vpos = 90;
-        $this->MaintainVariable('filter_update', $this->Translate('Oldest filter update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
+        $this->CommonMaintainVariable('filter_update', $this->Translate('Oldest filter update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
 
         $vpos = 100;
-        $this->MaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
+        $this->CommonMaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -196,6 +201,10 @@ class AdGuardHome extends IPSModule
             'caption' => 'Update interval',
         ];
 
+        $formElements[] = $this->GetPresentationFormItem();
+
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
+
         return $formElements;
     }
 
@@ -206,7 +215,7 @@ class AdGuardHome extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -224,6 +233,7 @@ class AdGuardHome extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ],
         ];
 
@@ -238,7 +248,6 @@ class AdGuardHome extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;

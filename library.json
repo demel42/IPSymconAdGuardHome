@@ -4,9 +4,9 @@
 	"author": "Ch. Damsky",
 	"url": "https://github.com/demel42/IPSymconAdGuardHome",
 	"compatibility": {
-		"version": "6.2"
+		"version": "8.0"
 	},
-	"version": "1.10",
-	"build": 41,
-	"date": 1796636981
+	"version": "1.11",
+	"build": 42,
+	"date": 1797515339
 }
