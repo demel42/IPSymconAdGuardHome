@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class AdGuardHome extends IPSModule
+class AdGuardHome extends IPSModuleStrict
 {
     use AdGuardHome\StubsCommonLib;
     use AdGuardHomeLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class AdGuardHome extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -45,7 +45,7 @@ class AdGuardHome extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -57,7 +57,7 @@ class AdGuardHome extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($timestamp, $senderID, $message, $data)
+    public function MessageSink(int $timestamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
@@ -93,7 +93,7 @@ class AdGuardHome extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -271,7 +271,7 @@ class AdGuardHome extends IPSModule
         $this->MaintainTimer('UpdateStatus', $sec * 1000);
     }
 
-    public function SwitchEnableProtection(bool $mode)
+    public function SwitchEnableProtection(bool $mode): bool
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -305,7 +305,7 @@ class AdGuardHome extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;

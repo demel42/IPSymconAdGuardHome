@@ -1,6 +1,6 @@
 # IPSymconAdGuardHome
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.2+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -27,8 +27,10 @@ Siehe auch [hier](https://github.com/AdguardTeam/AdGuardHome).
 
 ## 2. Voraussetzungen
 
-- Symcon ab Version 8.0
+- Symcon ab Version 8.2
 - Instanz vom AdGuard Home
+
+Hinweis: Die Statusvariablen werden ausschließlich vom Modul beschrieben; ein `SetValue()` aus eigenen Skripten auf diese Variablen ist nicht möglich (ab Version 2.0).
 
 ## 3. Installation
 
@@ -44,7 +46,7 @@ Alternativ kann das Modul über [Module Control](https://www.symcon.de/service/d
 alle Funktionen sind über _RequestAction_ der jew. Variablen ansteuerbar
 
 `AdGuardHome_SwitchEnableProtection(int $InstanzID, bool $mode)`
-Aktiviert/deaktiviert den Schutz.
+Aktiviert/deaktiviert den Schutz; liefert _true_ bei Erfolg, sonst _false_.
 
 ## 5. Konfiguration
 
