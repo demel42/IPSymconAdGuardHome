@@ -196,11 +196,7 @@ class AdGuardHome extends IPSModuleStrict
                     'name'    => 'user',
                     'caption' => 'User'
                 ],
-                [
-                    'type'    => 'PasswordTextBox',
-                    'name'    => 'password',
-                    'caption' => 'Password'
-                ],
+                $this->GetSecretFormItem('password', 'Password'),
             ],
             'caption' => 'Access configuration',
         ];
@@ -245,7 +241,6 @@ class AdGuardHome extends IPSModuleStrict
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
-                $this->GetInformationFormItem(),
             ],
         ];
 
@@ -624,9 +619,6 @@ class AdGuardHome extends IPSModuleStrict
         $cerror = $cerrno ? curl_error($ch) : '';
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $redirect_url = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
-        if (IPS_GetKernelVersion() < 8.5) {
-            curl_close($ch);
-        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);

@@ -3,7 +3,7 @@
 		"de": {
 			"AdGuard Home": "AdGuard Home",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
             "Host must be specified": "Hostname muss angegeben sein",
             "Username must be specified": "Benutzer muss angegeben sein",
             "Password must be specified": "Passwort muss angegeben sein",

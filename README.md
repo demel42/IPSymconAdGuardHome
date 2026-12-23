@@ -62,13 +62,13 @@ Aktiviert/deaktiviert den Schutz; liefert _true_ bei Erfolg, sonst _false_.
 | HTTPS benutzen            | boolean  | false        | HTTPS benutzen |
 |                           |          |              | |
 | Benutzer                  | string   |              | AdGuard-Benutzer mit entsprechender Berechtigung |
-| Passwort                  | string   |              | zugehöriges Passwort |
+| Passwort                  | string   |              | zugehöriges Passwort; verdeckt, mit _einblenden_ lesbar |
 |                           |          |              | |
 | Aktualisierungsintervall  | integer  | 60           | Intervall in Sekunden |
 |                           |          |              | |
 | Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
 |                           |          |              | |
-| Protokollierung und Debug |          |              | Panel: _Geheimnisse im Debug anzeigen_: Passwort und Schlüssel in Adressen von Filterlisten erscheinen im Debug normalerweise maskiert (`***`); hiermit für eine wählbare Dauer im Klartext |
+| Protokollierung und Debug |          |              | Panel: _Geheimnisse im Debug anzeigen_: Passwort und Schlüssel in Adressen von Filterlisten erscheinen im Debug normalerweise maskiert (`***`); hiermit für eine wählbare Dauer im Klartext; außerdem die Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ |
 
 _[1]_: Darstellungen statt Variablenprofilen<br>
 Variablen erhalten statt der Variablenprofile eine Darstellung (_Wertanzeige_), ebenso die Variablen mit Standardprofilen (`~Switch` als _Schalter_, `~UnixTimestamp` als _Datum/Uhrzeit_).
@@ -80,7 +80,7 @@ Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
 | Aktualisiere Status        | Daten abrufen |
-| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen |
 
 ### Variablenprofile
 
